@@ -1,0 +1,245 @@
+import React, { useState } from 'react';
+import Head from 'next/head';
+import { AlertCircle, CheckCircle2, QrCode, Shield, Users, Globe, MessageCircle, CreditCard } from 'lucide-react';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+// Utility for tailwind class merging
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export default function GuildGloryStore() {
+  const [formData, setFormData] = useState({
+    botQuantity: '1',
+    utrCode: '',
+    clanId: '',
+    server: 'India',
+    whatsapp: ''
+  });
+
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const SERVERS = ['India', 'Bangladesh', 'Pakistan', 'Indonesia', 'Brazil'];
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    // Reset status on change to allow retry
+    if (status !== 'idle') setStatus('idle');
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus('idle');
+
+    // Basic Validation
+    if (!formData.utrCode || !formData.clanId || !formData.whatsapp) {
+      setStatus('error');
+      setErrorMessage('Please fill in all fields.');
+      return;
+    }
+
+    // UTR Code Validation Logic (Simulated)
+    // Standard UPI UTRs are usually 12 digits. We use this as a validation rule.
+    const utrRegex = /^\d{12}$/;
+    if (!utrRegex.test(formData.utrCode)) {
+      setStatus('error');
+      setErrorMessage('Wrong information'); // Specifically requested text
+      return;
+    }
+
+    // If validation passes
+    setStatus('success');
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-orange-500 selection:text-white pb-10">
+      <Head>
+        <title>Guild Glory Bot Store</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+      </Head>
+
+      {/* Hero Section / Header */}
+      <header className="bg-gradient-to-r from-orange-600 to-red-600 p-6 shadow-lg">
+        <div className="max-w-md mx-auto text-center">
+          <h1 className="text-3xl font-extrabold tracking-tight text-white drop-shadow-md">
+            FF Guild Glory Bot
+          </h1>
+          <p className="text-orange-100 mt-2 text-sm font-medium">
+            Boost your guild instantly. Fast & Secure.
+          </p>
+        </div>
+      </header>
+
+      <main className="max-w-md mx-auto px-4 mt-8 space-y-8">
+        
+        {/* Payment Section */}
+        <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col items-center text-center">
+          <div className="bg-white p-3 rounded-xl mb-4">
+             {/* 
+                TODO: Replace the src below with your actual Payment QR Code image URL. 
+                For now, using a placeholder generator.
+             */}
+            <img 
+              src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=example@upi&pn=GuildGloryStore" 
+              alt="Payment QR Code" 
+              className="w-48 h-48 object-contain"
+            />
+          </div>
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-orange-500" />
+            Scan to Pay
+          </h2>
+          <p className="text-slate-400 text-sm mt-2">
+            Scan the QR code above and complete the payment. Copy the 12-digit UTR/Reference No.
+          </p>
+        </section>
+
+        {/* Order Form */}
+        <form onSubmit={handleSubmit} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+          
+          {/* Bot Quantity Selection */}
+          <div className="space-y-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-300">
+              <Users className="w-4 h-4 text-orange-500" />
+              Select Quantity (Bots)
+            </label>
+            <div className="grid grid-cols-4 gap-2">
+              {[1, 2, 3, 4].map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, botQuantity: num.toString() }))}
+                  className={cn(
+                    "py-3 rounded-lg font-bold transition-all duration-200 border",
+                    formData.botQuantity === num.toString()
+                      ? "bg-orange-600 border-orange-500 text-white shadow-lg shadow-orange-900/20"
+                      : "bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700"
+                  )}
+                >
+                  {num}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* UTR Code Input */}
+          <div className="space-y-2">
+            <label htmlFor="utrCode" className="flex items-center gap-2 text-sm font-medium text-slate-300">
+              <CreditCard className="w-4 h-4 text-orange-500" />
+              UTR / Reference No.
+            </label>
+            <input
+              type="number"
+              id="utrCode"
+              name="utrCode"
+              placeholder="Enter 12-digit UTR"
+              value={formData.utrCode}
+              onChange={handleInputChange}
+              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all placeholder:text-slate-600"
+            />
+            <p className="text-xs text-slate-500">Usually found in payment details (GooglePe, Paytm, PhonePe)</p>
+          </div>
+
+          {/* Clan ID Input */}
+          <div className="space-y-2">
+            <label htmlFor="clanId" className="flex items-center gap-2 text-sm font-medium text-slate-300">
+              <Shield className="w-4 h-4 text-orange-500" />
+              Clan ID
+            </label>
+            <input
+              type="number"
+              id="clanId"
+              name="clanId"
+              placeholder="e.g. 123456789"
+              value={formData.clanId}
+              onChange={handleInputChange}
+              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all placeholder:text-slate-600"
+            />
+          </div>
+
+          {/* Server Selection */}
+          <div className="space-y-2">
+            <label htmlFor="server" className="flex items-center gap-2 text-sm font-medium text-slate-300">
+              <Globe className="w-4 h-4 text-orange-500" />
+              Select Server
+            </label>
+            <div className="relative">
+              <select
+                id="server"
+                name="server"
+                value={formData.server}
+                onChange={handleInputChange}
+                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all appearance-none"
+              >
+                {SERVERS.map((server) => (
+                  <option key={server} value={server}>
+                    {server}
+                  </option>
+                ))}
+              </select>
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+                <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+          </div>
+
+          {/* WhatsApp Number */}
+          <div className="space-y-2">
+            <label htmlFor="whatsapp" className="flex items-center gap-2 text-sm font-medium text-slate-300">
+              <MessageCircle className="w-4 h-4 text-orange-500" />
+              WhatsApp Number
+            </label>
+            <input
+              type="tel"
+              id="whatsapp"
+              name="whatsapp"
+              placeholder="e.g. +91 9876543210"
+              value={formData.whatsapp}
+              onChange={handleInputChange}
+              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none transition-all placeholder:text-slate-600"
+            />
+          </div>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-orange-900/20 active:scale-[0.98] transition-all duration-200 mt-4"
+          >
+            Submit Request
+          </button>
+
+          {/* Status Messages */}
+          {status === 'success' && (
+            <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2">
+              <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
+              <div>
+                <h3 className="font-bold text-green-500">Submitted successfully</h3>
+                <p className="text-xs text-green-400/80">We will contact you on WhatsApp shortly.</p>
+              </div>
+            </div>
+          )}
+
+          {status === 'error' && (
+            <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2">
+              <AlertCircle className="w-6 h-6 text-red-500 shrink-0" />
+              <div>
+                <h3 className="font-bold text-red-500">{errorMessage}</h3>
+                <p className="text-xs text-red-400/80">Please check your UTR code and try again.</p>
+              </div>
+            </div>
+          )}
+
+        </form>
+
+        {/* Footer */}
+        <footer className="text-center text-slate-500 text-xs py-6">
+          &copy; {new Date().getFullYear()} Guild Glory Services. All rights reserved.
+        </footer>
+
+      </main>
+    </div>
+  );
+}
